@@ -16,7 +16,7 @@ function run(args) {
 test("CLI prints its version", () => {
   const result = run(["--version"]);
   assert.equal(result.status, 0);
-  assert.equal(result.stdout.trim(), "0.2.0");
+  assert.equal(result.stdout.trim(), "0.2.1");
 });
 
 test("CLI publishes the complete rule catalog", () => {
@@ -53,6 +53,14 @@ test("CLI distills source-attributed project standards", () => {
   const brief = JSON.parse(result.stdout);
   assert.ok(brief.summary.clauses >= 3);
   assert.equal(brief.summary.quarantined, 1);
+});
+
+test("CLI audits the repository against the versioned standards profile", () => {
+  const result = run(["standards", ".", "--format", "json"]);
+  assert.equal(result.status, 0, result.stderr);
+  const audit = JSON.parse(result.stdout);
+  assert.equal(audit.profile.id, "oss-agent-v1");
+  assert.equal(audit.summary.errors, 0);
 });
 
 test("CLI lock and check gate newly added capabilities", async () => {

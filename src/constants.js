@@ -1,4 +1,4 @@
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 export const SCHEMA_VERSION = 1;
 
 export const SEVERITIES = ["info", "low", "medium", "high", "critical"];
@@ -54,7 +54,10 @@ export const TEXT_EXTENSIONS = new Set([
 ]);
 
 export const SPECIAL_TEXT_FILES = new Set([
+  "codeowners",
+  "copying",
   "dockerfile",
+  "license",
   "makefile",
   "justfile",
   "skill.md",

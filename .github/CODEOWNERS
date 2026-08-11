@@ -1,1 +1,5 @@
 * @niceonemoredays
+/.github/workflows/ @niceonemoredays
+/.agent-permit.lock.json @niceonemoredays
+/agent-permit.policy.json @niceonemoredays
+/src/ @niceonemoredays

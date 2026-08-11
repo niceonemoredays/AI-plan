@@ -7,9 +7,10 @@ import { compareLocks, compareLockToResult, createLock, readLock } from "./lock.
 import { evaluatePolicy, isFindingExcepted, loadPolicy, policyTemplate } from "./policy.js";
 import { formatDriftPretty, renderScan } from "./report.js";
 import { scanTarget } from "./scan.js";
+import { auditStandards, renderStandards } from "./standards.js";
 import { displayPath, severityAtLeast, validateSeverity } from "./util.js";
 
-const BOOLEAN_OPTIONS = new Set(["force", "help", "version"]);
+const BOOLEAN_OPTIONS = new Set(["force", "help", "strict", "version"]);
 const FORMATS = new Set(["pretty", "json", "sarif", "markdown"]);
 
 function parseArguments(argv) {
@@ -54,6 +55,7 @@ Usage:
   agent-permit init [path] [--output file] [--force]
   agent-permit rules [--format pretty|json]
   agent-permit distill [path] [--format markdown|json] [--output file] [--force]
+  agent-permit standards [path] [--format pretty|markdown|json] [--strict]
 
 Options:
   --fail-on severity   Exit 1 when scan finds this severity or higher
@@ -61,6 +63,7 @@ Options:
   --lock file          Use an explicit capability lockfile
   --output file        Write the report or generated file
   --force              Replace an existing generated policy or lockfile
+  --strict             Make standards warnings fail the command
   -h, --help           Show help
   -v, --version        Show version
 
@@ -223,6 +226,15 @@ async function runDistill(positionals, options) {
   return 0;
 }
 
+async function runStandards(positionals, options) {
+  ensureKnownOptions(options, ["format", "output", "strict", "help"]);
+  if (positionals.length > 1) throw new Error("standards accepts at most one path.");
+  const result = await auditStandards(positionals[0] ?? ".");
+  const format = outputFormat(options, new Set(["pretty", "markdown", "json"]));
+  await writeOrPrint(renderStandards(result, format), options.output);
+  return result.summary.errors > 0 || (options.strict && result.summary.warnings > 0) ? 1 : 0;
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   const { options, positionals } = parseArguments(argv);
   if (options.version) {
@@ -241,5 +253,6 @@ export async function runCli(argv = process.argv.slice(2)) {
   if (command === "init") return runInit(positionals, options);
   if (command === "rules") return runRules(positionals, options);
   if (command === "distill") return runDistill(positionals, options);
+  if (command === "standards") return runStandards(positionals, options);
   throw new Error(`Unknown command: ${command}`);
 }

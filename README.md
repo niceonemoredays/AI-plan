@@ -118,6 +118,26 @@ override, concealment, credential-exfiltration, hardcoded-secret, or hidden
 Unicode rules are quarantined without copying their content. The result remains
 a review candidate, not a new trust root.
 
+## Audit project practices
+
+Check the repository-visible controls expected of an open-source agent project:
+
+```bash
+agent-permit standards . --format markdown
+agent-permit standards . --strict
+```
+
+The versioned `oss-agent-v1` profile covers licensing, security reporting,
+contribution and conduct guidance, maintainer ownership, threat modeling,
+automated tests, explicit CI token permissions, dependency updates, release
+discipline, capability baselines, and named reviewers for sensitive controls.
+Every result includes observable file evidence or a concrete remediation.
+
+Errors fail the command; `--strict` also fails warnings. The audit reads local
+repository files only. It cannot verify branch protection, hosting settings,
+account security, or actual runtime enforcement, and a passing score is not a
+security certification.
+
 ## GitHub Actions
 
 After committing a reviewed policy and lockfile:
@@ -134,7 +154,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: niceonemoredays/AI-plan@v0.2.0
+      - uses: niceonemoredays/AI-plan@v0.2.1
         with:
           path: skills
           lock: skills/.agent-permit.lock.json

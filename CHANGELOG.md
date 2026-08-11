@@ -2,6 +2,16 @@
 
 All notable changes to AgentPermit are documented here.
 
+## 0.2.1 - 2026-08-12
+
+### Added
+
+- add a versioned `oss-agent-v1` standards audit with evidence-backed checks
+  for repository governance, security, verification, maintenance, and
+  supply-chain controls;
+- add `--strict` enforcement, JSON and Markdown output, a project code of
+  conduct, and CODEOWNERS coverage for sensitive controls.
+
 ## 0.2.0 - 2026-08-12
 
 ### Added
