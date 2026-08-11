@@ -7,7 +7,7 @@ target. It records a capability baseline and fails CI when an update introduces
 new shell, filesystem, network, credential, package-install, dynamic-code, or
 persistence behavior.
 
-> **Project status:** v0.2 is an early, usable release. Detection is
+> **Project status:** v0.3 is an early, usable release. Detection is
 > best-effort and can produce false positives or miss context-dependent
 > behavior. A clean report is not proof that an extension is safe.
 
@@ -32,7 +32,8 @@ line-level capability diff before that change inherits the user's privileges.
 - outbound domains, runtime package installation, and unpinned execution;
 - dynamic evaluation, privilege escalation, persistence mechanisms, and hidden
   Unicode controls;
-- MCP process commands, remote endpoints, and literal credentials in config;
+- MCP process commands, remote endpoints, and literal credentials in JSON or
+  JSONC config, including nested plugin wrappers and common field variants;
 - hardcoded credential formats, with evidence redacted from reports.
 
 Every finding has a stable fingerprint, exact file and line, capability class,
@@ -94,7 +95,7 @@ agent-permit check path/to/extension \
 An exception must identify a rule, file, or exact fingerprint and include a
 review reason. Optional expiry dates prevent permanent waivers.
 
-## Distill project standards
+## Distill project, Skill, and digital-human standards
 
 Create a compact, source-attributed brief from recognized project governance
 documents:
@@ -105,11 +106,17 @@ agent-permit distill . --format markdown --output project-standards.md
 
 `distill` extracts normative statements such as required checks, prohibited
 operations, contribution rules, security boundaries, and release procedures.
-Every clause cites its source file and line. It reads root governance files,
-`AGENTS.md`, and narrowly named standards under `docs/`; arbitrary Markdown is
-not treated as authoritative. Scanner-only `.agent-permitignore` entries do not
-silently remove governance sources from the brief. Test, fixture, and example
-trees are excluded from project-wide source selection.
+It also condenses `SKILL.md` metadata, triggers, workflows, inputs, outputs, and
+guardrails, plus digital-human identity, voice, values, behavior, and boundaries
+from conventional `PERSONA.md`, `CHARACTER.md`, `IDENTITY.md`, `VOICE.md`,
+`SOUL.md`, and `DIGITAL_HUMAN.md` files.
+
+Every clause cites its source file, line, and type (`governance`, `agent-skill`,
+or `digital-human`). Root governance files, scoped `AGENTS.md`, and narrowly
+named standards under `docs/` are recognized; arbitrary Markdown is not treated
+as authoritative. Scanner-only `.agent-permitignore` entries do not silently
+remove governance sources. Test, fixture, and example trees are excluded from
+project-wide source selection.
 
 The command is local and deterministic: it makes no network request, executes
 no code block, and requires no API key. Possible credentials, personal email
@@ -117,6 +124,9 @@ addresses, and local absolute paths are redacted. Blocks that trigger prompt
 override, concealment, credential-exfiltration, hardcoded-secret, or hidden
 Unicode rules are quarantined without copying their content. The result remains
 a review candidate, not a new trust root.
+
+See [docs/distill.md](docs/distill.md) for source selection, extraction limits,
+and the output trust model.
 
 ## Audit project practices
 
@@ -154,7 +164,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: niceonemoredays/AI-plan@v0.2.1
+      - uses: niceonemoredays/AI-plan@v0.3.0
         with:
           path: skills
           lock: skills/.agent-permit.lock.json

@@ -1,4 +1,5 @@
 import path from "node:path";
+import { parseJsonDocument } from "./json.js";
 import { lineAndColumn, safeEvidence, sha256, uniqueSorted } from "./util.js";
 
 const SECRET_NAME = /(?:api[_-]?key|secret|token|password|passwd|private[_-]?key|access[_-]?key)/i;
@@ -344,17 +345,39 @@ function findJsonLocation(file, needle) {
 }
 
 function scanMcpConfig(file) {
-  if (path.extname(file.path).toLowerCase() !== ".json") return [];
+  const extension = path.extname(file.path).toLowerCase();
+  if (extension !== ".json" && extension !== ".jsonc") return [];
   let parsed;
   try {
-    parsed = JSON.parse(file.content);
+    parsed = parseJsonDocument(file.content, { allowComments: extension === ".jsonc" });
   } catch {
     return [];
   }
   const containers = [];
-  if (parsed?.mcpServers && typeof parsed.mcpServers === "object") containers.push(parsed.mcpServers);
-  if (parsed?.mcp?.servers && typeof parsed.mcp.servers === "object") containers.push(parsed.mcp.servers);
-  if (parsed?.server && typeof parsed.server === "object") containers.push({ server: parsed.server });
+  const seenContainers = new WeakSet();
+
+  function addContainer(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value) || seenContainers.has(value)) return;
+    seenContainers.add(value);
+    containers.push(value);
+  }
+
+  function visit(value, depth = 0) {
+    if (!value || typeof value !== "object" || depth > 8) return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, depth + 1);
+      return;
+    }
+    for (const [key, child] of Object.entries(value)) {
+      const normalizedKey = key.toLowerCase().replace(/[-_]/g, "");
+      if (normalizedKey === "mcpservers") addContainer(child);
+      if (normalizedKey === "mcp" && child && typeof child === "object") addContainer(child.servers);
+      visit(child, depth + 1);
+    }
+  }
+
+  visit(parsed);
+  if (parsed?.server && typeof parsed.server === "object") addContainer({ server: parsed.server });
   const findings = [];
 
   for (const servers of containers) {
@@ -368,7 +391,7 @@ function scanMcpConfig(file) {
         const location = findJsonLocation(file, config.command);
         findings.push(createFinding(rule, file, location.line, location.column, config.command, config.command, config.command));
       }
-      const url = config.url ?? config.endpoint;
+      const url = config.url ?? config.endpoint ?? config.serverUrl ?? config.server_url;
       if (typeof url === "string" && /^https?:\/\//i.test(url)) {
         const rule = {
           ...MCP_ENDPOINT_RULE,
@@ -377,9 +400,14 @@ function scanMcpConfig(file) {
         const location = findJsonLocation(file, url);
         findings.push(createFinding(rule, file, location.line, location.column, url, url, domainFromText(url)));
       }
-      if (config.env && typeof config.env === "object") {
-        for (const [key, value] of Object.entries(config.env)) {
-          if (!SECRET_NAME.test(key) || typeof value !== "string" || /^\$\{|^\$env:|^process\.env/i.test(value)) continue;
+      const environment = config.env ?? config.environment;
+      if (environment && typeof environment === "object") {
+        for (const [key, value] of Object.entries(environment)) {
+          if (
+            !SECRET_NAME.test(key) ||
+            typeof value !== "string" ||
+            /^(?:\$\{|\$env:|process\.env|env:|secret:\/\/|\{\{\s*(?:secrets|env)\.)/i.test(value)
+          ) continue;
           const rule = {
             ...MCP_LITERAL_SECRET_RULE,
             message: `MCP server "${name}" stores a literal value in credential-like field ${key}.`,

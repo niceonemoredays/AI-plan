@@ -2,6 +2,22 @@
 
 All notable changes to AgentPermit are documented here.
 
+## 0.3.0 - 2026-08-12
+
+### Added
+
+- extend `distill` to source-typed Agent Skill and digital-human/persona
+  specifications, including safe metadata and bounded workflow extraction;
+- parse comments and trailing commas in JSONC without evaluation, and discover
+  nested plugin MCP server containers plus common endpoint/environment fields.
+
+### Changed
+
+- validate policy and lockfile fields, types, safe relative paths, digests,
+  selectors, uniqueness, and unknown keys before using security decisions;
+- compare repeated finding fingerprints as a multiset so duplicated risky
+  behavior cannot be hidden behind an already reviewed occurrence.
+
 ## 0.2.1 - 2026-08-12
 
 ### Added

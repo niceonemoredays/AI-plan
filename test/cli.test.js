@@ -16,7 +16,7 @@ function run(args) {
 test("CLI prints its version", () => {
   const result = run(["--version"]);
   assert.equal(result.status, 0);
-  assert.equal(result.stdout.trim(), "0.2.1");
+  assert.equal(result.stdout.trim(), "0.3.0");
 });
 
 test("CLI publishes the complete rule catalog", () => {

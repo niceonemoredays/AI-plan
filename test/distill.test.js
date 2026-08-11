@@ -11,10 +11,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "t
 test("distills source-attributed project standards from allowlisted documents", async () => {
   const result = await distillProject(root);
   // Scanner exclusions do not silently remove governance sources from a brief.
-  assert.deepEqual(result.sources.map((source) => source.path), ["AGENTS.md", "README.md", "SECURITY.md"]);
+  assert.deepEqual(result.sources.map((source) => source.path), ["AGENTS.md", "PERSONA.md", "README.md", "SECURITY.md", "SKILL.md"]);
   assert.ok(result.clauses.some((clause) => clause.text.includes("run `npm test`") && clause.source.path === "README.md"));
   assert.ok(result.clauses.some((clause) => clause.category === "security"));
   assert.equal(result.clauses.some((clause) => clause.source.path === "notes.md"), false);
+});
+
+test("distills Skill workflows and digital-human identity specifications", async () => {
+  const result = await distillProject(root);
+  assert.equal(result.summary.byKind["agent-skill"], 1);
+  assert.equal(result.summary.byKind["digital-human"], 1);
+  assert.ok(result.clauses.some((clause) => clause.source.kind === "agent-skill" && clause.text.startsWith("description:")));
+  assert.ok(result.clauses.some((clause) => clause.source.kind === "digital-human" && clause.text.includes("patient technical mentor")));
+  assert.ok(result.clauses.some((clause) => clause.source.kind === "digital-human" && clause.category === "identity"));
 });
 
 test("quarantines suspicious blocks without copying their content", async () => {

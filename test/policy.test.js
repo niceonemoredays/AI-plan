@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEFAULT_POLICY } from "../src/constants.js";
-import { evaluatePolicy, isFindingExcepted } from "../src/policy.js";
+import { evaluatePolicy, isFindingExcepted, validatePolicy } from "../src/policy.js";
 
 function finding(overrides = {}) {
   return {
@@ -31,4 +31,17 @@ test("documented exceptions suppress matching policy findings", () => {
 
 test("exceptions require a reason", () => {
   assert.equal(isFindingExcepted(finding(), [{ ruleId: "AP007" }]), false);
+});
+
+test("policy validation rejects unknown fields and unsafe patterns", () => {
+  assert.throws(() => validatePolicy({ ...DEFAULT_POLICY, extra: true }), /unknown field extra/);
+  assert.throws(() => validatePolicy({ ...DEFAULT_POLICY, ignore: ["../outside/**"] }), /valid, non-empty strings/);
+  assert.throws(() => validatePolicy({ ...DEFAULT_POLICY, allowDomains: ["*"] }), /valid, non-empty strings/);
+});
+
+test("policy validation requires documented, narrow exceptions", () => {
+  assert.throws(() => validatePolicy({ ...DEFAULT_POLICY, exceptions: [{ ruleId: "AP007", reason: "" }] }), /reason is required/);
+  assert.throws(() => validatePolicy({ ...DEFAULT_POLICY, exceptions: [{ ruleId: "NETWORK", reason: "Expected" }] }), /AP###/);
+  assert.throws(() => validatePolicy({ ...DEFAULT_POLICY, exceptions: [{ ruleId: "AP007", reason: "Expected", expires: "2026-02-31" }] }), /valid YYYY-MM-DD/);
+  assert.doesNotThrow(() => validatePolicy({ ...DEFAULT_POLICY, exceptions: [{ ruleId: "AP007", file: "scripts/**", reason: "Reviewed release endpoint", expires: "2026-12-31" }] }));
 });

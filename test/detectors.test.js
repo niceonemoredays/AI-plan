@@ -52,6 +52,29 @@ test("extracts structured MCP capabilities and literal secrets", () => {
   assert.ok(findings.some((finding) => finding.ruleId === "AP021"));
 });
 
+test("extracts nested plugin MCP capabilities from JSONC", () => {
+  const content = `{
+    // Codex-style plugin wrapper
+    "plugin": {
+      "mcp_servers": {
+        "demo": {
+          "command": "node",
+          "serverUrl": "https://mcp.example.test/api",
+          "environment": {
+            "API_TOKEN": "\${SERVICE_API_TOKEN}",
+            "PASSWORD": "example-literal-value",
+          },
+        },
+      },
+    },
+  }`;
+  const findings = scanFile(file(".codex-plugin/plugin.jsonc", content));
+  assert.equal(findings.filter((finding) => finding.ruleId === "AP019").length, 1);
+  assert.equal(findings.filter((finding) => finding.ruleId === "AP020").length, 1);
+  assert.equal(findings.filter((finding) => finding.ruleId === "AP021").length, 1);
+  assert.equal(findings.find((finding) => finding.ruleId === "AP021").evidence, "[redacted: possible credential]");
+});
+
 test("summarizes capability resources deterministically", () => {
   const findings = scanFile(file("tool.js", 'await fetch("https://api.example.test/v1");\nawait fetch("https://api.example.test/v2");'));
   const capabilities = summarizeCapabilities(findings);

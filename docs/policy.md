@@ -41,3 +41,17 @@ are ignored.
 The lockfile is an approval artifact. Never regenerate it automatically in an
 untrusted pull request. Review the ordinary code diff and the AgentPermit drift
 report, then update the baseline in a separate trusted step.
+
+## Schema validation
+
+Unknown policy fields are rejected. Boolean, severity, limit, and array element
+types are checked; duplicate allowlist entries are rejected. Ignore and
+exception file patterns must remain repository-relative and cannot contain
+parent traversal. A bare `*` is not accepted as a domain or environment
+allowlist. Exceptions require a reason plus a narrow fingerprint, AP rule ID,
+or relative file selector; expiry dates use `YYYY-MM-DD`.
+
+Lockfiles validate generator metadata, timestamps, SHA-256 artifact digests,
+relative paths, severities, AP rule identifiers, resources, line numbers, and
+uniqueness. Unknown or malformed fields fail closed instead of being silently
+ignored. These checks validate structure, not reviewer intent or authorship.
