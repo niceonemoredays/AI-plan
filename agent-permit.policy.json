@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "failOnSeverity": "high",
+  "failOnCapabilityDrift": true,
+  "denyCapabilities": [
+    "persistence.modify",
+    "privilege.escalate"
+  ],
+  "allowDomains": [
+    "github.com",
+    "json.schemastore.org",
+    "registry.npmjs.org"
+  ],
+  "allowEnvironment": [],
+  "ignore": [],
+  "exceptions": [],
+  "limits": {
+    "maxFiles": 5000,
+    "maxFileSizeBytes": 524288
+  }
+}

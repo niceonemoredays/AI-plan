@@ -1,0 +1,40 @@
+name: Detection rule proposal
+description: Propose a capability detector with positive and negative evidence.
+title: "rule: "
+labels:
+  - enhancement
+body:
+  - type: input
+    id: ecosystem
+    attributes:
+      label: Extension ecosystem or format
+      placeholder: Codex Skill, MCP config, plugin manifest, helper script
+    validations:
+      required: true
+  - type: input
+    id: capability
+    attributes:
+      label: Security-relevant capability
+      placeholder: filesystem.delete
+    validations:
+      required: true
+  - type: textarea
+    id: malicious
+    attributes:
+      label: Minimal positive fixture
+      description: Use inert, non-secret content. Do not link a live malicious payload.
+    validations:
+      required: true
+  - type: textarea
+    id: safe
+    attributes:
+      label: Realistic negative fixture
+      description: Show legitimate content that the rule must not flag.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Severity, false positives, and remediation
+    validations:
+      required: true

@@ -1,0 +1,51 @@
+{
+  "name": "agent-permit",
+  "version": "0.1.0",
+  "description": "Review capability drift in AI agent skills, plugins, and MCP configurations.",
+  "author": "niceonemoredays",
+  "type": "module",
+  "bin": {
+    "agent-permit": "bin/agent-permit.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "THREAT_MODEL.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "lint": "node scripts/check-syntax.js",
+    "test": "node --test --test-reporter=spec",
+    "test:coverage": "node --experimental-test-coverage --test",
+    "check": "npm run lint && npm test",
+    "demo": "node bin/agent-permit.js scan examples/dangerous-skill"
+  },
+  "keywords": [
+    "ai-agent",
+    "agent-skills",
+    "mcp",
+    "security",
+    "supply-chain",
+    "sarif",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niceonemoredays/AI-plan.git"
+  },
+  "bugs": {
+    "url": "https://github.com/niceonemoredays/AI-plan/issues"
+  },
+  "homepage": "https://github.com/niceonemoredays/AI-plan#readme",
+  "engines": {
+    "node": ">=20"
+  }
+}

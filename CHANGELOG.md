@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to AgentPermit are documented here.
+
+## 0.1.0 - 2026-08-11
+
+### Added
+
+- static scanning for instruction, shell, filesystem, network, credential,
+  package, dynamic-code, privilege, persistence, Unicode, and MCP risks;
+- deterministic capability summaries and redacted evidence;
+- reviewed lockfiles and CI checks for capability/resource drift;
+- JSON policy with deny lists, domain/environment allowlists, exceptions, and
+  scan limits;
+- terminal, JSON, Markdown, and SARIF 2.1.0 reports;
+- zero-dependency Node.js CLI, composite GitHub Action, fixtures, tests, threat
+  model, security policy, and contribution guidance.

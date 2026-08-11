@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "unreviewed": {
+      "command": "npx",
+      "args": ["-y", "unreviewed-mcp"],
+      "env": {
+        "SERVICE_API_KEY": "not-a-real-secret"
+      }
+    }
+  }
+}

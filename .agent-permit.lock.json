@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "agent-permit",
+    "version": "0.1.0"
+  },
+  "createdAt": "2026-08-11T15:18:39.683Z",
+  "artifacts": [
+    {
+      "path": ".github/dependabot.yml",
+      "sha256": "2ccdb1d265770e632a75b40d0b47ed80fbd6c5dcbcf53f7b80545bbfc1583b98",
+      "size": 193
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug.yml",
+      "sha256": "a732f8ee1c4324626a33894a4e27166ab1e3f41d11bcad84c1eb26e3e37bed3b",
+      "size": 1064
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "sha256": "56730638aaf5d4d013ac38f6bf283fe621c1aa95628c9ab381e51bd3f7c67649",
+      "size": 228
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/rule.yml",
+      "sha256": "25272318e6ac99c4b08c68b21bf85ea5fd7f6f1d2c77036ab640ca142ce7a624",
+      "size": 1092
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "sha256": "4fee227ec0e0afc651d0a10401d20a518b0cfc20e8b763515bd9a5b8167f7da4",
+      "size": 545
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "97926b4174f03824d7b65bbd6eb676a3ffd50f1bf4a16cfe1a1583326b68d45e",
+      "size": 649
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "sha256": "22f5ef3b643f03e9665a81d4662b639b955b60b093306f6bbe06e6758db73c09",
+      "size": 596
+    },
+    {
+      "path": "action.yml",
+      "sha256": "29e019fe39e2ad4e95aa17ebf59b70ff8dab479a10fdfa31051f5c83b0e15062",
+      "size": 1525
+    },
+    {
+      "path": "agent-permit.policy.json",
+      "sha256": "bfbd6860ba52785a68c7b518a9509b34ef3660c5871ce55ff27e43aef43089cc",
+      "size": 396
+    },
+    {
+      "path": "bin/agent-permit.js",
+      "sha256": "849a77bef6b644c6fb1ca15cd057413647977537868807ff226d981da907b444",
+      "size": 285
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "de9d9800e744e787ae070bf156f230417c46c552d4ac5540990bef0795c1636a",
+      "size": 657
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "9f758d60ae21d5978e7f4347131b92b3ff9820f491a20b33a9c4bf2430e9456d",
+      "size": 1399
+    },
+    {
+      "path": "examples/safe-skill/SKILL.md",
+      "sha256": "ba959825220d95c47bfb1b32ee9a8a6aa813c90d4a2d794542040b606561d98f",
+      "size": 296
+    },
+    {
+      "path": "GOVERNANCE.md",
+      "sha256": "5cab55a0c11b1b6c358243c518f92372dc0b348896139c54bdbe92597dc13ba9",
+      "size": 738
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "cc96fb0d7830874899ffd3dc869e566dc96e7aff27ca0c0318cc03f22e00eaec",
+      "size": 332
+    },
+    {
+      "path": "package.json",
+      "sha256": "16ceecfcef8a555ada3998b32e946c4aeaf1b46b3b7c50c1f6162bcf98c2f81b",
+      "size": 1180
+    },
+    {
+      "path": "ROADMAP.md",
+      "sha256": "1844ff2ef96f8461440c9088625895d56e13af1fa168f9b046ece5a6a2f575cb",
+      "size": 932
+    },
+    {
+      "path": "scripts/check-syntax.js",
+      "sha256": "0cba68f6349ac43dc7e3015036aa3fcd3eec4d94c62e1ccb72468c62268aef4d",
+      "size": 983
+    },
+    {
+      "path": "src/cli.js",
+      "sha256": "eda07275ad1d706f6d138e9aeca1d40868f438e06072eef2dedb3cdc7b8933cc",
+      "size": 9846
+    },
+    {
+      "path": "src/constants.js",
+      "sha256": "4cdc0534d2512a0895195a404146144527ae5ccdb5b272e8198a08f061dfc2d9",
+      "size": 1287
+    },
+    {
+      "path": "src/discover.js",
+      "sha256": "705717760bf0c76a32653cc403e12abc3405bf0ecce0073bf09c98152c14b7f8",
+      "size": 3130
+    },
+    {
+      "path": "src/index.js",
+      "sha256": "549ee12792b2b9bc700002bed9bc48f326f5713a59c12daeeb2dac3d2e0ad6b6",
+      "size": 395
+    },
+    {
+      "path": "src/lock.js",
+      "sha256": "f762b12e15aedad45323b90a256aec673631ed8d39998e76d582443f48dc39c7",
+      "size": 5332
+    },
+    {
+      "path": "src/policy.js",
+      "sha256": "212196fe29ba324d09ddde1d7c0ee4b6a0dfe41c68a175bf34443a5c829834fc",
+      "size": 4455
+    },
+    {
+      "path": "src/report.js",
+      "sha256": "ad1256640a9fc8f698ac54ad9228baf6f13c8464d3bde385597a8d9961141533",
+      "size": 5298
+    },
+    {
+      "path": "src/scan.js",
+      "sha256": "ed62acd2b50e8429e97586c8721e53d362508330c6a82a466c2775b3e532d305",
+      "size": 1920
+    },
+    {
+      "path": "src/util.js",
+      "sha256": "5b9508ddca10b20c54fd228f3b956d2b86339271ab430bb4aecedf0840c7f501",
+      "size": 3633
+    }
+  ],
+  "capabilities": [
+    {
+      "name": "filesystem.write",
+      "severity": "medium",
+      "resources": []
+    },
+    {
+      "name": "network.outbound",
+      "severity": "medium",
+      "resources": [
+        "github.com",
+        "json.schemastore.org"
+      ]
+    },
+    {
+      "name": "packages.install",
+      "severity": "high",
+      "resources": [
+        "npm"
+      ]
+    },
+    {
+      "name": "shell.execute",
+      "severity": "high",
+      "resources": [
+        "node"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "fingerprint": "81d96af103491aed66d78af8087d048ad37883fde082b113e5422b2c4d695512",
+      "ruleId": "AP012",
+      "severity": "high",
+      "capability": "packages.install",
+      "file": "CONTRIBUTING.md",
+      "line": 22,
+      "resource": "npm"
+    },
+    {
+      "fingerprint": "c9c1f74bddd70ba9cc21a64aebcd8b507bcc4dca9e6e4b1f681cac24ce81ed7b",
+      "ruleId": "AP008",
+      "severity": "high",
+      "capability": "shell.execute",
+      "file": "scripts/check-syntax.js",
+      "line": 3,
+      "resource": "node"
+    },
+    {
+      "fingerprint": "c755b7a08419f6d9f22ed73c7763954b8c32d793f41f1c061c59468e8554314b",
+      "ruleId": "AP008",
+      "severity": "high",
+      "capability": "shell.execute",
+      "file": "scripts/check-syntax.js",
+      "line": 21
+    },
+    {
+      "fingerprint": "5b63c9379abf3a5ea25a2d4619b32e49139a067eaa23bb870c1db3ca76809a7b",
+      "ruleId": "AP007",
+      "severity": "medium",
+      "capability": "network.outbound",
+      "file": ".github/ISSUE_TEMPLATE/config.yml",
+      "line": 4,
+      "resource": "github.com"
+    },
+    {
+      "fingerprint": "5334edfcfc81f55b3993520b74079fc19346a02fb277fdab71f034ee19b5f2dd",
+      "ruleId": "AP007",
+      "severity": "medium",
+      "capability": "network.outbound",
+      "file": "package.json",
+      "line": 42,
+      "resource": "github.com"
+    },
+    {
+      "fingerprint": "3b3ecad32d1e5b05c95c19b381c40dee3ab4eccc9f00c20abb8d494342a44cf4",
+      "ruleId": "AP007",
+      "severity": "medium",
+      "capability": "network.outbound",
+      "file": "package.json",
+      "line": 45,
+      "resource": "github.com"
+    },
+    {
+      "fingerprint": "fd67593388b232d0c3f099eefd938216aee5885604715c5b444f2cb2e6c28c45",
+      "ruleId": "AP007",
+      "severity": "medium",
+      "capability": "network.outbound",
+      "file": "package.json",
+      "line": 47,
+      "resource": "github.com"
+    },
+    {
+      "fingerprint": "6c0cb0aeb745598656dae63e0af7dbb6eefed407f5c59241d8ff759fbcdbc0cb",
+      "ruleId": "AP010",
+      "severity": "medium",
+      "capability": "filesystem.write",
+      "file": "src/cli.js",
+      "line": 87
+    },
+    {
+      "fingerprint": "6c0cb0aeb745598656dae63e0af7dbb6eefed407f5c59241d8ff759fbcdbc0cb",
+      "ruleId": "AP010",
+      "severity": "medium",
+      "capability": "filesystem.write",
+      "file": "src/cli.js",
+      "line": 93
+    },
+    {
+      "fingerprint": "9911ce95aed6948a9d22efbe4491744d9454d481b32d2865507718b699710670",
+      "ruleId": "AP007",
+      "severity": "medium",
+      "capability": "network.outbound",
+      "file": "src/report.js",
+      "line": 74,
+      "resource": "json.schemastore.org"
+    },
+    {
+      "fingerprint": "af1ef39fbe28827434d0b45e411ad548d289af83a3c300e7982d2ca335bf0f4e",
+      "ruleId": "AP007",
+      "severity": "medium",
+      "capability": "network.outbound",
+      "file": "src/report.js",
+      "line": 82,
+      "resource": "github.com"
+    }
+  ]
+}

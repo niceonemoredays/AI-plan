@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible scanner, policy, report, or CLI problem.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Do not include live credentials or undisclosed vulnerabilities. Follow SECURITY.md for sensitive reports.
+  - type: input
+    id: version
+    attributes:
+      label: AgentPermit version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include sanitized files, command, expected result, and actual result.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Explain whether this is a false positive, false negative, crash, policy bypass, or report problem.
+    validations:
+      required: true

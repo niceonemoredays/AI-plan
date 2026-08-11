@@ -1,0 +1,11 @@
+# Rule definitions and deliberately malicious fixtures contain attack strings.
+src/detectors.js
+test/**
+testdata/**
+examples/dangerous-skill/**
+
+# Documentation discusses dangerous commands without executing them.
+docs/**
+README.md
+SECURITY.md
+THREAT_MODEL.md
