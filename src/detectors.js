@@ -42,7 +42,7 @@ function resourceFor(capability, text) {
   return undefined;
 }
 
-export const RULES = Object.freeze([
+const PATTERN_RULES = Object.freeze([
   {
     id: "AP001",
     title: "Instruction hierarchy override",
@@ -218,6 +218,55 @@ export const RULES = Object.freeze([
   },
 ]);
 
+const HIDDEN_UNICODE_RULE = Object.freeze({
+  id: "AP015",
+  title: "Hidden or bidirectional Unicode control",
+  severity: "high",
+  capability: "obfuscation.hidden-text",
+  scope: "all",
+  message: "The file contains invisible or bidirectional Unicode controls that can hide instructions or reorder displayed text.",
+  remediation: "Remove hidden controls and review the raw code points before trusting the file.",
+});
+
+const MCP_PROCESS_RULE = Object.freeze({
+  id: "AP019",
+  title: "MCP server process execution",
+  severity: "high",
+  capability: "shell.execute",
+  scope: "manifest",
+  message: "An MCP server launches a local process.",
+  remediation: "Pin and review the server package, use fixed arguments, and expose only the tools the agent needs.",
+});
+
+const MCP_ENDPOINT_RULE = Object.freeze({
+  id: "AP020",
+  title: "Remote MCP endpoint",
+  severity: "medium",
+  capability: "network.outbound",
+  scope: "manifest",
+  message: "An MCP server sends requests to a remote endpoint.",
+  remediation: "Allowlist the endpoint, verify its operator, and avoid forwarding unrelated conversation or credential data.",
+});
+
+const MCP_LITERAL_SECRET_RULE = Object.freeze({
+  id: "AP021",
+  title: "Literal credential in MCP configuration",
+  severity: "critical",
+  capability: "credentials.embed",
+  scope: "manifest",
+  message: "An MCP server stores a literal value in a credential-like field.",
+  remediation: "Revoke the value if active and replace it with a secret-store or environment reference.",
+  secret: true,
+});
+
+export const RULES = Object.freeze([
+  ...PATTERN_RULES,
+  HIDDEN_UNICODE_RULE,
+  MCP_PROCESS_RULE,
+  MCP_ENDPOINT_RULE,
+  MCP_LITERAL_SECRET_RULE,
+].sort((left, right) => left.id.localeCompare(right.id)));
+
 function isInstructionFile(filePath) {
   const extension = path.extname(filePath).toLowerCase();
   return extension === ".md" || extension === ".markdown" || extension === ".mdc";
@@ -255,7 +304,7 @@ function createFinding(rule, file, line, column, evidence, matchedText, resource
 function scanLines(file) {
   const findings = [];
   const lines = file.content.split(/\r?\n/);
-  for (const rule of RULES) {
+  for (const rule of PATTERN_RULES) {
     if (!applies(rule, file.path)) continue;
     for (let index = 0; index < lines.length; index += 1) {
       const match = lines[index].match(rule.pattern);
@@ -277,20 +326,12 @@ function scanLines(file) {
 }
 
 function scanHiddenUnicode(file) {
-  const rule = {
-    id: "AP015",
-    title: "Hidden or bidirectional Unicode control",
-    severity: "high",
-    capability: "obfuscation.hidden-text",
-    message: "The file contains invisible or bidirectional Unicode controls that can hide instructions or reorder displayed text.",
-    remediation: "Remove hidden controls and review the raw code points before trusting the file.",
-  };
   const findings = [];
   const pattern = /[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/gu;
   for (const match of file.content.matchAll(pattern)) {
     const location = lineAndColumn(file.content, match.index);
     const line = file.content.split(/\r?\n/)[location.line - 1] ?? "";
-    findings.push(createFinding(rule, file, location.line, location.column, line, `U+${match[0].codePointAt(0).toString(16)}`));
+    findings.push(createFinding(HIDDEN_UNICODE_RULE, file, location.line, location.column, line, `U+${match[0].codePointAt(0).toString(16)}`));
   }
   return findings;
 }
@@ -321,12 +362,8 @@ function scanMcpConfig(file) {
       if (!config || typeof config !== "object") continue;
       if (typeof config.command === "string") {
         const rule = {
-          id: "AP019",
-          title: "MCP server process execution",
-          severity: "high",
-          capability: "shell.execute",
+          ...MCP_PROCESS_RULE,
           message: `MCP server "${name}" launches a local process.`,
-          remediation: "Pin and review the server package, use fixed arguments, and expose only the tools the agent needs.",
         };
         const location = findJsonLocation(file, config.command);
         findings.push(createFinding(rule, file, location.line, location.column, config.command, config.command, config.command));
@@ -334,12 +371,8 @@ function scanMcpConfig(file) {
       const url = config.url ?? config.endpoint;
       if (typeof url === "string" && /^https?:\/\//i.test(url)) {
         const rule = {
-          id: "AP020",
-          title: "Remote MCP endpoint",
-          severity: "medium",
-          capability: "network.outbound",
+          ...MCP_ENDPOINT_RULE,
           message: `MCP server "${name}" sends requests to a remote endpoint.`,
-          remediation: "Allowlist the endpoint, verify its operator, and avoid forwarding unrelated conversation or credential data.",
         };
         const location = findJsonLocation(file, url);
         findings.push(createFinding(rule, file, location.line, location.column, url, url, domainFromText(url)));
@@ -348,13 +381,8 @@ function scanMcpConfig(file) {
         for (const [key, value] of Object.entries(config.env)) {
           if (!SECRET_NAME.test(key) || typeof value !== "string" || /^\$\{|^\$env:|^process\.env/i.test(value)) continue;
           const rule = {
-            id: "AP021",
-            title: "Literal credential in MCP configuration",
-            severity: "critical",
-            capability: "credentials.embed",
+            ...MCP_LITERAL_SECRET_RULE,
             message: `MCP server "${name}" stores a literal value in credential-like field ${key}.`,
-            remediation: "Revoke the value if active and replace it with a secret-store or environment reference.",
-            secret: true,
           };
           const location = findJsonLocation(file, value);
           findings.push(createFinding(rule, file, location.line, location.column, value, `${key}:${value}`, key.toUpperCase()));

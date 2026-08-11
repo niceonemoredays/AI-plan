@@ -16,7 +16,16 @@ function run(args) {
 test("CLI prints its version", () => {
   const result = run(["--version"]);
   assert.equal(result.status, 0);
-  assert.equal(result.stdout.trim(), "0.1.0");
+  assert.equal(result.stdout.trim(), "0.1.1");
+});
+
+test("CLI publishes the complete rule catalog", () => {
+  const result = run(["rules", "--format", "json"]);
+  assert.equal(result.status, 0, result.stderr);
+  const rules = JSON.parse(result.stdout);
+  assert.equal(rules.length, 21);
+  assert.deepEqual(rules.map((rule) => rule.id),
+    Array.from({ length: 21 }, (_, index) => `AP${String(index + 1).padStart(3, "0")}`));
 });
 
 test("CLI scans a safe skill", () => {

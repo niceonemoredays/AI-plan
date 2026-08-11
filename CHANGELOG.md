@@ -2,6 +2,13 @@
 
 All notable changes to AgentPermit are documented here.
 
+## 0.1.1 - 2026-08-12
+
+### Fixed
+
+- expose all 21 built-in detectors through `agent-permit rules` and SARIF rule
+  metadata, including Unicode and structured MCP findings.
+
 ## 0.1.0 - 2026-08-11
 
 ### Added
