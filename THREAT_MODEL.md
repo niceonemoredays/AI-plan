@@ -63,7 +63,8 @@ files, and unsupported extensions; every skip appears in JSON output.
 
 A malicious contributor may weaken policy, replace the lockfile, disable CI,
 or modify the scanner in the same pull request. Protect these files with review
-rules. The lockfile records hashes but is not signed in v0.1. A clean scan is
+rules. Lockfile schema v2 detects direct edits with a canonical SHA-256 digest,
+but the digest is not a signature: a writer can recompute it. A clean scan is
 not a security warranty.
 
 ## Safe operating guidance

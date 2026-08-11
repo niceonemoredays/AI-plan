@@ -54,5 +54,12 @@ test("repeated fingerprints are counted instead of collapsed", () => {
   const repeated = { ...current.findings[0], line: 2 };
   const drift = compareLockToResult(baseline, { ...current, findings: [...current.findings, repeated] });
   assert.equal(drift.newFindings.length, 1);
-  assert.doesNotThrow(() => validateLock({ ...baseline, findings: [...baseline.findings, repeated] }));
+  assert.doesNotThrow(() => validateLock(createLock({ ...current, findings: [...current.findings, repeated] })));
+});
+
+test("lock integrity detects direct approval-data edits", () => {
+  const lock = createLock(result());
+  const edited = structuredClone(lock);
+  edited.artifacts[0].size += 1;
+  assert.throws(() => validateLock(edited), /integrity mismatch/);
 });

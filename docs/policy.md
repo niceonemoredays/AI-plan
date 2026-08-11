@@ -55,3 +55,10 @@ Lockfiles validate generator metadata, timestamps, SHA-256 artifact digests,
 relative paths, severities, AP rule identifiers, resources, line numbers, and
 uniqueness. Unknown or malformed fields fail closed instead of being silently
 ignored. These checks validate structure, not reviewer intent or authorship.
+
+AgentPermit v0.4 writes lockfile schema v2. The `integrity` field is a SHA-256
+digest over a canonical serialization of all approval data except the digest
+itself. It detects accidental changes, partial writes, and direct edits. It does
+not prove who approved the baseline because a writer can recompute the digest.
+Schema v1 locks are rejected; migrate by reviewing the current scan and then
+running `agent-permit lock <target> --force` in a trusted maintainer step.

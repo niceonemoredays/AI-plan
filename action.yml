@@ -20,9 +20,9 @@ inputs:
     required: false
     default: agent-permit.policy.json
   format:
-    description: Report format (pretty, json, sarif, or markdown).
+    description: Report format (github, pretty, json, sarif, or markdown).
     required: false
-    default: pretty
+    default: github
   output:
     description: Optional report path. Leave empty to print to the workflow log.
     required: false

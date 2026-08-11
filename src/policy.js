@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { DEFAULT_POLICY, SCHEMA_VERSION } from "./constants.js";
+import { DEFAULT_POLICY, POLICY_SCHEMA_VERSION } from "./constants.js";
 import { cloneJson, displayPath, globToRegExp, validateSeverity } from "./util.js";
 
 const POLICY_KEYS = new Set(["schemaVersion", "failOnSeverity", "failOnCapabilityDrift", "denyCapabilities", "allowDomains", "allowEnvironment", "ignore", "exceptions", "limits"]);
@@ -61,8 +61,8 @@ export function validatePolicy(policy) {
     throw new Error("Policy must be a JSON object.");
   }
   rejectUnknownKeys(policy, POLICY_KEYS, "Policy");
-  if (policy.schemaVersion !== SCHEMA_VERSION) {
-    throw new Error(`Unsupported policy schemaVersion ${policy.schemaVersion}; expected ${SCHEMA_VERSION}.`);
+  if (policy.schemaVersion !== POLICY_SCHEMA_VERSION) {
+    throw new Error(`Unsupported policy schemaVersion ${policy.schemaVersion}; expected ${POLICY_SCHEMA_VERSION}.`);
   }
   validateSeverity(policy.failOnSeverity, "policy.failOnSeverity");
   if (typeof policy.failOnCapabilityDrift !== "boolean") {

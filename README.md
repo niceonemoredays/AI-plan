@@ -7,7 +7,7 @@ target. It records a capability baseline and fails CI when an update introduces
 new shell, filesystem, network, credential, package-install, dynamic-code, or
 persistence behavior.
 
-> **Project status:** v0.3 is an early, usable release. Detection is
+> **Project status:** v0.4 is an early, usable release. Detection is
 > best-effort and can produce false positives or miss context-dependent
 > behavior. A clean report is not proof that an extension is safe.
 
@@ -38,7 +38,7 @@ line-level capability diff before that change inherits the user's privileges.
 
 Every finding has a stable fingerprint, exact file and line, capability class,
 severity, evidence, and remediation. Reports support terminal text, JSON,
-Markdown, and SARIF 2.1.0.
+Markdown, SARIF 2.1.0, and escaped GitHub workflow annotations.
 
 ## Install and run
 
@@ -94,6 +94,12 @@ agent-permit check path/to/extension \
 
 An exception must identify a rule, file, or exact fingerprint and include a
 review reason. Optional expiry dates prevent permanent waivers.
+
+Lockfile schema v2 includes a canonical SHA-256 digest over its approval data.
+Direct edits or truncated files fail validation. The digest is tamper-evident,
+not an author signature: anyone who can replace the lock can recompute it, so
+policy and baseline changes still require independent review. When upgrading a
+schema v1 baseline, review a current scan before deliberately regenerating it.
 
 ## Distill project, Skill, and digital-human standards
 
@@ -164,12 +170,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: niceonemoredays/AI-plan@v0.3.0
+      - uses: niceonemoredays/AI-plan@v0.4.0
         with:
           path: skills
           lock: skills/.agent-permit.lock.json
           policy: skills/agent-permit.policy.json
 ```
+
+The Action defaults to `format: github`, producing line-level annotations on
+the pull-request diff. Workflow-command control characters, delimiters, and
+line breaks are escaped before output. Set `format: pretty` for a conventional
+log or use SARIF for GitHub Code Scanning.
 
 For GitHub Code Scanning, run `scan --format sarif --output
 agent-permit.sarif` and upload the file with GitHub's official SARIF upload
@@ -183,8 +194,8 @@ action. Use a read-only token unless the upload job specifically needs
 - Symbolic links are skipped so scans do not escape the selected tree.
 - Binary and oversized files are skipped and reported; file-count and size
   limits bound resource use.
-- Possible secrets are redacted from terminal, JSON, Markdown, and SARIF
-  evidence.
+- Possible secrets and hidden control characters are redacted or rendered
+  visibly in terminal, JSON, Markdown, SARIF, and GitHub annotation evidence.
 - The CLI uses only Node.js standard-library modules, reducing its own
   transitive supply-chain surface.
 

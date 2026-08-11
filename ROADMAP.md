@@ -6,10 +6,10 @@ capacity determine priority.
 ## Near term
 
 - publish reproducible npm artifacts through trusted publishing;
-- add parsers for additional Codex plugin and MCP manifest variants;
 - expand negative fixtures and measure precision on public extension corpora;
-- add GitHub pull-request annotations for capability and resource changes;
-- document migration guarantees for lockfile and policy schemas.
+- add parsers for YAML and TOML plugin or MCP manifest variants;
+- add conflict detection across distilled project, Skill, and persona rules;
+- document compatibility windows for future policy and lockfile schemas.
 
 ## Later exploration
 

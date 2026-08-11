@@ -2,6 +2,22 @@
 
 All notable changes to AgentPermit are documented here.
 
+## 0.4.0 - 2026-08-12
+
+### Added
+
+- add escaped GitHub workflow-command annotations with file, line, column,
+  severity, rule, capability, and redacted evidence;
+- add lockfile schema v2 with a canonical SHA-256 integrity digest over
+  approval data.
+
+### Security
+
+- escape percent signs, delimiters, line breaks, and control characters before
+  writing annotations so findings cannot inject additional workflow commands;
+- render hidden Unicode controls visibly in evidence and fail closed on direct
+  lockfile edits or legacy lock schemas.
+
 ## 0.3.0 - 2026-08-12
 
 ### Added

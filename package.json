@@ -1,6 +1,6 @@
 {
   "name": "agent-permit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Review capability drift in AI agent skills, plugins, and MCP configurations.",
   "author": "niceonemoredays",
   "type": "module",
@@ -14,8 +14,13 @@
     "bin",
     "src",
     "action.yml",
+    "docs",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "GOVERNANCE.md",
     "LICENSE",
     "README.md",
+    "ROADMAP.md",
     "SECURITY.md",
     "THREAT_MODEL.md",
     "CHANGELOG.md"

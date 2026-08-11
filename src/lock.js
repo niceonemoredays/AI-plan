@@ -1,10 +1,11 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { SCHEMA_VERSION, VERSION } from "./constants.js";
-import { displayPath, uniqueSorted, validateSeverity } from "./util.js";
+import { LOCK_SCHEMA_VERSION, VERSION } from "./constants.js";
+import { displayPath, sha256, stableStringify, uniqueSorted, validateSeverity } from "./util.js";
 
-const LOCK_KEYS = new Set(["schemaVersion", "generator", "createdAt", "artifacts", "capabilities", "findings"]);
+const LOCK_KEYS = new Set(["schemaVersion", "generator", "createdAt", "artifacts", "capabilities", "findings", "integrity"]);
 const GENERATOR_KEYS = new Set(["name", "version"]);
+const INTEGRITY_KEYS = new Set(["algorithm", "digest"]);
 const ARTIFACT_KEYS = new Set(["path", "sha256", "size"]);
 const CAPABILITY_KEYS = new Set(["name", "severity", "resources"]);
 const FINDING_KEYS = new Set(["fingerprint", "ruleId", "severity", "capability", "file", "line", "resource"]);
@@ -34,33 +35,42 @@ function ensureUnique(items, key, label) {
 }
 
 export function createLock(result) {
-  return {
-    schemaVersion: SCHEMA_VERSION,
+  const lock = {
+    schemaVersion: LOCK_SCHEMA_VERSION,
     generator: { name: "agent-permit", version: VERSION },
     createdAt: new Date().toISOString(),
     artifacts: result.artifacts.map((artifact) => ({ ...artifact })),
     capabilities: result.capabilities.map((capability) => ({
       name: capability.name,
       severity: capability.severity,
-      resources: capability.resources,
+      resources: [...capability.resources],
     })),
-    findings: result.findings.map((finding) => ({
-      fingerprint: finding.fingerprint,
-      ruleId: finding.ruleId,
-      severity: finding.severity,
-      capability: finding.capability,
-      file: finding.file,
-      line: finding.line,
-      resource: finding.resource,
-    })),
+    findings: result.findings.map((finding) => {
+      const entry = {
+        fingerprint: finding.fingerprint,
+        ruleId: finding.ruleId,
+        severity: finding.severity,
+        capability: finding.capability,
+        file: finding.file,
+        line: finding.line,
+      };
+      if (finding.resource !== undefined) entry.resource = finding.resource;
+      return entry;
+    }),
   };
+  return { ...lock, integrity: { algorithm: "sha256", digest: lockDigest(lock) } };
+}
+
+export function lockDigest(lock) {
+  const { integrity, ...payload } = lock;
+  return sha256(stableStringify(payload));
 }
 
 export function validateLock(lock) {
   if (!isPlainObject(lock)) throw new Error("Lockfile must be a JSON object.");
   rejectUnknownKeys(lock, LOCK_KEYS, "Lockfile");
-  if (lock.schemaVersion !== SCHEMA_VERSION) {
-    throw new Error(`Unsupported lockfile schemaVersion ${lock.schemaVersion}; expected ${SCHEMA_VERSION}.`);
+  if (lock.schemaVersion !== LOCK_SCHEMA_VERSION) {
+    throw new Error(`Unsupported lockfile schemaVersion ${lock.schemaVersion}; expected ${LOCK_SCHEMA_VERSION}. Regenerate it only after reviewing the current scan.`);
   }
   for (const key of ["artifacts", "capabilities", "findings"]) {
     if (!Array.isArray(lock[key])) throw new Error(`Lockfile field ${key} must be an array.`);
@@ -72,6 +82,11 @@ export function validateLock(lock) {
   }
   if (typeof lock.createdAt !== "string" || Number.isNaN(Date.parse(lock.createdAt)) || new Date(lock.createdAt).toISOString() !== lock.createdAt) {
     throw new Error("Lockfile createdAt must be an ISO timestamp.");
+  }
+  if (!isPlainObject(lock.integrity)) throw new Error("Lockfile integrity must be an object.");
+  rejectUnknownKeys(lock.integrity, INTEGRITY_KEYS, "Lockfile integrity");
+  if (lock.integrity.algorithm !== "sha256" || !/^[a-f0-9]{64}$/.test(lock.integrity.digest)) {
+    throw new Error("Lockfile integrity must contain a SHA-256 digest.");
   }
   for (const [index, artifact] of lock.artifacts.entries()) {
     if (!isPlainObject(artifact)) throw new Error(`Lockfile artifacts[${index}] must be an object.`);
@@ -102,6 +117,9 @@ export function validateLock(lock) {
   ensureUnique(lock.artifacts, "path", "Lockfile artifacts");
   ensureUnique(lock.capabilities, "name", "Lockfile capabilities");
   ensureUnique(lock.findings, (finding) => `${finding.fingerprint}:${finding.file}:${finding.line}`, "Lockfile findings");
+  if (lockDigest(lock) !== lock.integrity.digest) {
+    throw new Error("Lockfile integrity mismatch. Review the scan and regenerate the baseline instead of editing approval data directly.");
+  }
   return lock;
 }
 

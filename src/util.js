@@ -74,7 +74,10 @@ export function matchesAnyGlob(relativePath, patterns) {
 
 export function safeEvidence(line, secret = false) {
   if (secret) return "[redacted: possible credential]";
-  const compact = line.trim().replace(/\s+/g, " ");
+  const visible = String(line)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/gu,
+      (character) => `\\u{${character.codePointAt(0).toString(16).toUpperCase()}}`);
+  const compact = visible.trim().replace(/\s+/g, " ");
   return compact.length > 180 ? `${compact.slice(0, 177)}...` : compact;
 }
 

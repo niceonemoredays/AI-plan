@@ -56,6 +56,43 @@ export function formatMarkdown(result) {
   return `${lines.join("\n")}\n`;
 }
 
+function githubData(value) {
+  return String(value)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/gu,
+      (character) => `\\u{${character.codePointAt(0).toString(16).toUpperCase()}}`)
+    .replaceAll("%", "%25")
+    .replaceAll("\r", "%0D")
+    .replaceAll("\n", "%0A");
+}
+
+function githubProperty(value) {
+  return githubData(value).replaceAll(":", "%3A").replaceAll(",", "%2C");
+}
+
+function githubLevel(severity) {
+  if (severity === "critical" || severity === "high") return "error";
+  if (severity === "medium") return "warning";
+  return "notice";
+}
+
+export function formatGithub(result) {
+  if (result.findings.length === 0) {
+    return "::notice title=AgentPermit::No capability findings require annotation.%0AReview skipped files and known limitations separately.\n";
+  }
+  const lines = [];
+  for (const finding of result.findings) {
+    const properties = [
+      `file=${githubProperty(finding.file)}`,
+      `line=${Number.isInteger(finding.line) ? finding.line : 1}`,
+      `col=${Number.isInteger(finding.column) ? finding.column : 1}`,
+      `title=${githubProperty(`AgentPermit ${finding.ruleId}: ${finding.title}`)}`,
+    ];
+    const message = `${finding.message} Capability: ${finding.capability}. Evidence: ${finding.evidence}`;
+    lines.push(`::${githubLevel(finding.severity)} ${properties.join(",")}::${githubData(message)}`);
+  }
+  return `${lines.join("\n")}\n`;
+}
+
 export function formatSarif(result) {
   const usedRules = new Map();
   for (const finding of result.findings) {
@@ -127,6 +164,7 @@ export function renderScan(result, format) {
   if (format === "json") return `${JSON.stringify(result, null, 2)}\n`;
   if (format === "sarif") return `${JSON.stringify(formatSarif(result), null, 2)}\n`;
   if (format === "markdown") return formatMarkdown(result);
+  if (format === "github") return formatGithub(result);
   if (format === "pretty") return formatPretty(result);
   throw new Error(`Unknown output format: ${format}`);
 }

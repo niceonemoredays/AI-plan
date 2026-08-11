@@ -1,5 +1,6 @@
-export const VERSION = "0.3.0";
-export const SCHEMA_VERSION = 1;
+export const VERSION = "0.4.0";
+export const POLICY_SCHEMA_VERSION = 1;
+export const LOCK_SCHEMA_VERSION = 2;
 
 export const SEVERITIES = ["info", "low", "medium", "high", "critical"];
 
@@ -67,7 +68,7 @@ export const SPECIAL_TEXT_FILES = new Set([
 ]);
 
 export const DEFAULT_POLICY = Object.freeze({
-  schemaVersion: SCHEMA_VERSION,
+  schemaVersion: POLICY_SCHEMA_VERSION,
   failOnSeverity: "high",
   failOnCapabilityDrift: true,
   denyCapabilities: ["persistence.modify", "privilege.escalate"],

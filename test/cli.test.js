@@ -16,7 +16,7 @@ function run(args) {
 test("CLI prints its version", () => {
   const result = run(["--version"]);
   assert.equal(result.status, 0);
-  assert.equal(result.stdout.trim(), "0.3.0");
+  assert.equal(result.stdout.trim(), "0.4.0");
 });
 
 test("CLI publishes the complete rule catalog", () => {
@@ -39,6 +39,13 @@ test("CLI fails on a dangerous skill at high severity", () => {
   const result = run(["scan", "testdata/fixtures/dangerous-skill", "--fail-on", "high"]);
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stdout, /Remote content piped to a shell/);
+});
+
+test("CLI emits GitHub workflow annotations", () => {
+  const result = run(["scan", "testdata/fixtures/dangerous-skill", "--format", "github", "--fail-on", "high"]);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /^::error file=/m);
+  assert.doesNotMatch(result.stdout, /\n::error injected/);
 });
 
 test("CLI rejects unknown options with operational exit code", () => {

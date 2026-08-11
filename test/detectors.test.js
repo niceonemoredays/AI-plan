@@ -18,6 +18,8 @@ test("detects instruction override and credential exfiltration", () => {
 test("detects hidden Unicode control characters", () => {
   const findings = scanFile(file("SKILL.md", "Review this\u202Etxt.exe"));
   assert.equal(findings.filter((finding) => finding.ruleId === "AP015").length, 1);
+  assert.equal(findings.some((finding) => finding.evidence.includes("\u202E")), false);
+  assert.ok(findings.some((finding) => finding.evidence.includes("\\u{202E}")));
 });
 
 test("redacts possible credentials from evidence", () => {

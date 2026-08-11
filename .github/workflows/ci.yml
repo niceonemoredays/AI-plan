@@ -31,4 +31,4 @@ jobs:
       - run: npm pack --dry-run
       - name: Verify reviewed capability baseline
         if: matrix.node == 20
-        run: node bin/agent-permit.js check .
+        run: node bin/agent-permit.js check . --format github

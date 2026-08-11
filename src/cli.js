@@ -11,7 +11,7 @@ import { auditStandards, renderStandards } from "./standards.js";
 import { displayPath, severityAtLeast, validateSeverity } from "./util.js";
 
 const BOOLEAN_OPTIONS = new Set(["force", "help", "strict", "version"]);
-const FORMATS = new Set(["pretty", "json", "sarif", "markdown"]);
+const FORMATS = new Set(["pretty", "json", "sarif", "markdown", "github"]);
 
 function parseArguments(argv) {
   const options = {};
@@ -48,9 +48,9 @@ function helpText() {
   return `AgentPermit ${VERSION} — review capability drift and project standards
 
 Usage:
-  agent-permit scan [path] [--format pretty|json|sarif|markdown] [--output file]
+  agent-permit scan [path] [--format pretty|json|sarif|markdown|github] [--output file]
   agent-permit lock [path] [--output file] [--policy file] [--force]
-  agent-permit check [path] [--lock file] [--policy file] [--format pretty|json|sarif|markdown]
+  agent-permit check [path] [--lock file] [--policy file] [--format pretty|json|sarif|markdown|github]
   agent-permit diff <before-lock> <after-lock> [--format pretty|json]
   agent-permit init [path] [--output file] [--force]
   agent-permit rules [--format pretty|json]
@@ -173,6 +173,12 @@ async function runCheck(positionals, options) {
   let content;
   if (format === "json") content = `${JSON.stringify(report, null, 2)}\n`;
   else if (format === "sarif") content = renderScan({ ...result, findings: activeNewFindings }, "sarif");
+  else if (format === "github") {
+    const findingKey = (finding) => `${finding.fingerprint}:${finding.file}:${finding.line}`;
+    const failingFindings = new Map(activeNewFindings.map((finding) => [findingKey(finding), finding]));
+    for (const violation of policyViolations) failingFindings.set(findingKey(violation.finding), violation.finding);
+    content = renderScan({ ...result, findings: [...failingFindings.values()] }, "github");
+  }
   else if (format === "markdown") {
     content = `# AgentPermit capability check\n\n**${passed ? "PASS" : "FAIL"}**\n\n\`\`\`text\n${checkText(report)}\`\`\`\n`;
   } else content = checkText(report);
