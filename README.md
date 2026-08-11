@@ -1,13 +1,13 @@
 # AgentPermit
 
-AgentPermit is a zero-runtime-dependency CLI that makes permission expansion in
-AI agent extensions reviewable. It scans Agent Skills, plugin bundles, MCP
+AgentPermit is a zero-runtime-dependency CLI that makes permission expansion and
+project operating rules reviewable. It scans Agent Skills, plugin bundles, MCP
 configuration, instruction files, and supporting scripts without executing the
 target. It records a capability baseline and fails CI when an update introduces
 new shell, filesystem, network, credential, package-install, dynamic-code, or
 persistence behavior.
 
-> **Project status:** v0.1 is an early, usable release. Detection is
+> **Project status:** v0.2 is an early, usable release. Detection is
 > best-effort and can produce false positives or miss context-dependent
 > behavior. A clean report is not proof that an extension is safe.
 
@@ -94,6 +94,30 @@ agent-permit check path/to/extension \
 An exception must identify a rule, file, or exact fingerprint and include a
 review reason. Optional expiry dates prevent permanent waivers.
 
+## Distill project standards
+
+Create a compact, source-attributed brief from recognized project governance
+documents:
+
+```bash
+agent-permit distill . --format markdown --output project-standards.md
+```
+
+`distill` extracts normative statements such as required checks, prohibited
+operations, contribution rules, security boundaries, and release procedures.
+Every clause cites its source file and line. It reads root governance files,
+`AGENTS.md`, and narrowly named standards under `docs/`; arbitrary Markdown is
+not treated as authoritative. Scanner-only `.agent-permitignore` entries do not
+silently remove governance sources from the brief. Test, fixture, and example
+trees are excluded from project-wide source selection.
+
+The command is local and deterministic: it makes no network request, executes
+no code block, and requires no API key. Possible credentials, personal email
+addresses, and local absolute paths are redacted. Blocks that trigger prompt
+override, concealment, credential-exfiltration, hardcoded-secret, or hidden
+Unicode rules are quarantined without copying their content. The result remains
+a review candidate, not a new trust root.
+
 ## GitHub Actions
 
 After committing a reviewed policy and lockfile:
@@ -110,7 +134,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: niceonemoredays/AI-plan@v0.1.0
+      - uses: niceonemoredays/AI-plan@v0.2.0
         with:
           path: skills
           lock: skills/.agent-permit.lock.json

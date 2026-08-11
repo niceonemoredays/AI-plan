@@ -35,7 +35,7 @@ export async function discoverFiles(target, options = {}) {
   const stat = await fs.stat(root);
   const maxFiles = options.maxFiles ?? 5000;
   const maxFileSizeBytes = options.maxFileSizeBytes ?? 524288;
-  const ignoreFromFile = stat.isDirectory() ? await readIgnoreFile(root) : [];
+  const ignoreFromFile = stat.isDirectory() && options.useIgnoreFile !== false ? await readIgnoreFile(root) : [];
   const exclude = uniqueSorted([
     ...DEFAULT_EXCLUDES,
     ...ignoreFromFile,

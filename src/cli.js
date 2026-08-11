@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { VERSION } from "./constants.js";
 import { RULES } from "./detectors.js";
+import { distillProject, renderDistilled } from "./distill.js";
 import { compareLocks, compareLockToResult, createLock, readLock } from "./lock.js";
 import { evaluatePolicy, isFindingExcepted, loadPolicy, policyTemplate } from "./policy.js";
 import { formatDriftPretty, renderScan } from "./report.js";
@@ -43,7 +44,7 @@ function parseArguments(argv) {
 }
 
 function helpText() {
-  return `AgentPermit ${VERSION} — review capability drift in AI agent extensions
+  return `AgentPermit ${VERSION} — review capability drift and project standards
 
 Usage:
   agent-permit scan [path] [--format pretty|json|sarif|markdown] [--output file]
@@ -52,6 +53,7 @@ Usage:
   agent-permit diff <before-lock> <after-lock> [--format pretty|json]
   agent-permit init [path] [--output file] [--force]
   agent-permit rules [--format pretty|json]
+  agent-permit distill [path] [--format markdown|json] [--output file] [--force]
 
 Options:
   --fail-on severity   Exit 1 when scan finds this severity or higher
@@ -72,8 +74,8 @@ function ensureKnownOptions(options, allowed) {
   }
 }
 
-function outputFormat(options, allowed = FORMATS) {
-  const format = options.format ?? "pretty";
+function outputFormat(options, allowed = FORMATS, fallback = "pretty") {
+  const format = options.format ?? fallback;
   if (!allowed.has(format)) throw new Error(`--format must be one of: ${[...allowed].join(", ")}`);
   return format;
 }
@@ -210,6 +212,17 @@ async function runRules(positionals, options) {
   return 0;
 }
 
+async function runDistill(positionals, options) {
+  ensureKnownOptions(options, ["format", "output", "force", "help"]);
+  if (positionals.length > 1) throw new Error("distill accepts at most one path.");
+  const result = await distillProject(positionals[0] ?? ".");
+  const format = outputFormat(options, new Set(["markdown", "json"]), "markdown");
+  const content = renderDistilled(result, format);
+  if (options.output) await writeGenerated(options.output, content, options.force);
+  else process.stdout.write(content);
+  return 0;
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   const { options, positionals } = parseArguments(argv);
   if (options.version) {
@@ -227,5 +240,6 @@ export async function runCli(argv = process.argv.slice(2)) {
   if (command === "diff") return runDiff(positionals, options);
   if (command === "init") return runInit(positionals, options);
   if (command === "rules") return runRules(positionals, options);
+  if (command === "distill") return runDistill(positionals, options);
   throw new Error(`Unknown command: ${command}`);
 }

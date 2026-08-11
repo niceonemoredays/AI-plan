@@ -35,6 +35,11 @@ contributor or compromised maintainer account can modify any of these inputs.
 4. **Policy to CI:** policy and workflow files are security controls. Branch
    protection and code owners should require independent review of changes to
    them.
+5. **Governance documents to distilled brief:** recognized documentation is
+   parsed as data and never executed. Suspicious blocks are quarantined, and
+   sensitive-looking values and local paths are redacted. Allowlisted file
+   names do not prove authorship, so a human must review the brief before using
+   it as agent context.
 
 ## Addressed attack classes
 

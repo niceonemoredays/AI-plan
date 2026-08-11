@@ -16,7 +16,7 @@ function run(args) {
 test("CLI prints its version", () => {
   const result = run(["--version"]);
   assert.equal(result.status, 0);
-  assert.equal(result.stdout.trim(), "0.1.1");
+  assert.equal(result.stdout.trim(), "0.2.0");
 });
 
 test("CLI publishes the complete rule catalog", () => {
@@ -45,6 +45,14 @@ test("CLI rejects unknown options with operational exit code", () => {
   const result = run(["scan", ".", "--wat"]);
   assert.equal(result.status, 2);
   assert.match(result.stderr, /--wat/);
+});
+
+test("CLI distills source-attributed project standards", () => {
+  const result = run(["distill", "testdata/fixtures/project-standards", "--format", "json"]);
+  assert.equal(result.status, 0, result.stderr);
+  const brief = JSON.parse(result.stdout);
+  assert.ok(brief.summary.clauses >= 3);
+  assert.equal(brief.summary.quarantined, 1);
 });
 
 test("CLI lock and check gate newly added capabilities", async () => {

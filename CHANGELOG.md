@@ -2,6 +2,16 @@
 
 All notable changes to AgentPermit are documented here.
 
+## 0.2.0 - 2026-08-12
+
+### Added
+
+- add `agent-permit distill` to create a compact, source-attributed project
+  standards brief from allowlisted governance documents;
+- quarantine suspicious instruction or credential blocks without copying their
+  content, and redact possible credentials, personal email addresses, and local
+  absolute paths from extracted clauses.
+
 ## 0.1.1 - 2026-08-12
 
 ### Fixed
